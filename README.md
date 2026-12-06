@@ -16,6 +16,14 @@ Using simulated data for 9,000 bank customers, this project ranks non-investing 
 
 ---
 
+## 互動 Dashboard
+
+[![Tableau Dashboard](images/dashboard.png)](https://public.tableau.com/views/_17964640349830/1_1?:language=zh-TW&:display_count=n&:origin=viz_share_link)
+
+用 Tableau Public 呈現名單成效、轉化訊號與推薦結構，可依 KYC 風險等級篩選。[開啟互動版](https://public.tableau.com/views/_17964640349830/1_1?:language=zh-TW&:display_count=n&:origin=viz_share_link)
+
+---
+
 ## 1. 商業問題與專案定位
 
 **商業問題**：在行銷資源有限、且不消耗金控自有資本的前提下，面對持有信用卡或活存、但尚未理財的既有客戶，應該優先接觸誰、推薦什麼，以及如何驗證這個策略能提升財富管理與投信的手續費收入？
@@ -248,14 +256,16 @@ flowchart LR
 ├── 04_期望價值排序.ipynb
 ├── 05_內容過濾推薦.ipynb
 ├── 06_KPI量化試算.ipynb
+├── build_tableau_data.py      # 產出 Tableau Dashboard 用的彙總資料
 ├── data_raw/                  # 原始模擬資料（含髒資料）
 ├── data_cleaned/              # 清洗後的資料
 ├── outputs/                   # 模型評分、接觸名單、推薦結果
+│   └── tableau/               # Dashboard 用的三張 CSV（客戶層級、Gains 曲線、推薦長表）
 ├── data_generation/           # 模擬資料的生成程式；分析 notebook 不 import，只在對答案時讀取 true_prob.csv
 └── images/                    # README 用的圖片
 ```
 
-**執行方式**：依編號順序執行 notebook（02 EDA 可以獨立執行）。在 Google Colab 執行時，第一個 code cell 會自動安裝中文字型；在本機執行前，先用 `pip install -r requirements.txt` 安裝套件。
+**執行方式**：依編號順序執行 notebook（02 EDA 可以獨立執行）。06 之後在根目錄執行 `python build_tableau_data.py`，會依 `outputs/` 的評分與推薦結果產出 `outputs/tableau/` 下的三張 CSV，供 Tableau 使用；腳本最後會用 assert 檢查人數與轉化人數和 notebook 一致。在 Google Colab 執行時，第一個 code cell 會自動安裝中文字型；在本機執行前，先用 `pip install -r requirements.txt` 安裝套件。
 
 **執行環境**：Google Colab（Python 3.13）
 
