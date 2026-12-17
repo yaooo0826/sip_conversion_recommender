@@ -11,12 +11,12 @@
 - 接觸名單 = 可推薦客戶 4,755 人中 ev_score_oof 前 951 人(實際轉化 183 人)
 - 規則基準 = 只依 12 個月平均活存餘額排序(實際轉化 156 人)
 
-兩份 951 人名單,不要混用:
-- 「接觸名單」是 06 notebook 用 OOF 分數(模型沒看過該客戶)排出來的評估名單,
-  KPI 與 Gains 曲線用它,因為評估不能用看過答案的分數。
-- 「推薦名單」是 04 notebook 用完整模型排出來的實際執行名單(contact_list.csv 的 in_top20),
-  推薦商品與預估手續費用它,因為上線時會用全部資料訓練的模型。
-- 兩份重疊 916 人;轉化人數分別是 183(評估)與 182(執行)。
+「接觸名單」與「推薦名單」兩欄是同一份 951 人:
+- 「接觸名單」在這裡用 ev_score_oof 重新排出來,KPI 與 Gains 曲線用它。
+- 「推薦名單」來自 contact_list.csv 的 in_top20(04 notebook 也用 OOF 分數排序),
+  推薦商品與預估手續費用它。
+- 04 改用 OOF 分數產生名單後,評估的名單就是交付的名單,兩欄完全一致(下方 assert 確認)。
+  保留兩欄是為了不改動已經做好的 Tableau 工作表。
 """
 import os
 import re
@@ -66,8 +66,8 @@ elig = cust["sip"].notna()
 cust.loc[elig, "ev_score_oof"] = cust.loc[elig, "p_convert_oof"] * cust.loc[elig, "sip"]
 cust.loc[elig, "名單排名"] = cust.loc[elig, "ev_score_oof"].rank(ascending=False, method="first")
 cust.loc[elig, "規則排名"] = cust.loc[elig, "avg_balance_12m"].rank(ascending=False, method="first")
-cust["接觸名單"] = np.where(cust["名單排名"] <= TOP_N, "是", "否")        # 評估名單(OOF 排序,06)
-cust["推薦名單"] = np.where(cust["in_top20"] == 1, "是", "否")           # 執行名單(完整模型排序,04)
+cust["接觸名單"] = np.where(cust["名單排名"] <= TOP_N, "是", "否")        # OOF 排序重新計算(06 的評估口徑)
+cust["推薦名單"] = np.where(cust["in_top20"] == 1, "是", "否")           # 04 輸出的接觸名單,和上一欄相同
 cust["規則名單"] = np.where(cust["規則排名"] <= TOP_N, "是", "否")
 # 預估年手續費:依推薦商品的實際費率(與 06 notebook 相同),同分客戶取候選商品的平均費率
 def fee_factor(product_field):
@@ -135,11 +135,10 @@ assert rule["y"].sum() == 156, rule["y"].sum()
 assert recs["customer_id"].nunique() == TOP_N
 avg_fee = cust["預估年手續費_若轉化"].mean()
 assert cust["預估年手續費_若轉化"].notna().sum() == TOP_N
-assert round(avg_fee) == 1360, avg_fee
+assert round(avg_fee) == 1387, avg_fee
 assert (cust["推薦名單"] == "是").sum() == TOP_N
 assert (cust.loc[cust["預估年手續費_若轉化"].notna(), "推薦名單"] == "是").all()
-overlap = ((cust["接觸名單"] == "是") & (cust["推薦名單"] == "是")).sum()
-assert overlap == 916, overlap
+assert (cust["接觸名單"] == cust["推薦名單"]).all(), "接觸名單與推薦名單不一致"
 q = cust.groupby("活存四分位")["y"].mean()
 print(f"分析母體 {len(cust):,} 人;可推薦客戶 {n:,} 人;整體轉化率 {base_rate:.2%}")
 print(f"接觸名單 {TOP_N} 人:轉化 {top['y'].sum()} 人,Lift {top['y'].mean() / base_rate:.2f},捕獲率 {top['y'].sum() / total_conv:.1%}")
