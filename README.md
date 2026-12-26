@@ -2,6 +2,8 @@
 
 > 以金控為情境：在行銷資源有限的前提下，找出該優先接觸哪些尚未理財的存款戶與卡戶、推薦什麼樣的定期定額組合，以及如何驗證這個策略能提升手續費收入。
 
+![客戶篩選漏斗圖：9,000 位客戶，篩出 7,717 位還沒有理財商品的客戶、4,755 位有 12,000 元以上可以投資的客戶，最後選出 951 位優先接觸客戶](images/funnel.png)
+
 **Summary**
 
 Using simulated data for 9,000 bank customers, this project ranks non-investing deposit and credit-card customers by their expected fee value for starting a regular investment plan (SIP) in funds or ETFs, then recommends a KYC-compliant core–satellite portfolio to each. Contacting the top 20% of eligible customers (951 people) reaches 47% of customers who convert, 2.36 times the efficiency of a random list (out-of-fold evaluation). Recommendations are drawn only from products allowed by each customer's KYC level, enforced by an assert check. Because the labels represent conversion without marketing, the incremental effect of marketing is framed as a scenario and left to an A/B test.
